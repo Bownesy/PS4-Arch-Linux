@@ -1,0 +1,6 @@
+# Optional xone module options (/etc/modprobe.d/xone.conf)
+# Useful if using a third-party/counterfeit Xbox Wireless Adapter sharing a generic MAC
+# or if controller + Chatpad browns out on rumble:
+#
+# options xone_dongle override_mac=0x02,0x11,0x22,0x33,0x44,0x55
+# options xone_gip_gamepad disable_rumble=1

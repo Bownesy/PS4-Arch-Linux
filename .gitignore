@@ -1,0 +1,9 @@
+output/
+kernel/ps4-linux-12xx/
+kernel/xone/
+kernel/firmware_bundle/
+initramfs/ps4-linux-initramfs/
+initramfs/stage/
+mesa/_git_cache/
+*.log
+*.tmp

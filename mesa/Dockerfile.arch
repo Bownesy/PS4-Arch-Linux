@@ -1,0 +1,32 @@
+FROM archlinux:latest
+
+# Enable multilib repository for lib32 Mesa/libdrm/Steam
+RUN sed -i '/^#\[multilib\]/,+1 s/^#//' /etc/pacman.conf && \
+    grep -q '^\[multilib\]' /etc/pacman.conf || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf && \
+    pacman -Syu --noconfirm && \
+    pacman -S --noconfirm --needed \
+      base-devel git sudo clang lib32-clang lld llvm lib32-llvm meson ninja \
+      python-mako python-packaging python-pyaml python-docutils \
+      glslang spirv-tools spirv-llvm-translator \
+      lib32-spirv-tools lib32-spirv-llvm-translator \
+      wayland wayland-protocols lib32-wayland \
+      directx-headers xorgproto xorg-server-devel \
+      libva lib32-libva libxrandr lib32-libxrandr \
+      libglvnd lib32-libglvnd libxml2 lib32-libxml2 \
+      libdisplay-info lib32-libdisplay-info \
+      lm_sensors lib32-lm_sensors libunwind lib32-libunwind \
+      libpciaccess lib32-libpciaccess libxxf86vm lib32-libxxf86vm \
+      libxdamage lib32-libxdamage libxshmfence lib32-libxshmfence \
+      libelf lib32-libelf elfutils vulkan-icd-loader lib32-vulkan-icd-loader \
+      xcb-util-keysyms cairo lib32-cairo cunit \
+      arch-install-scripts pacman-contrib && \
+    pacman -Scc --noconfirm
+
+# Configure makepkg parallelism
+RUN sed -i "s/^#MAKEFLAGS=.*/MAKEFLAGS=\"-j$(nproc)\"/" /etc/makepkg.conf
+
+# Non-root builder user for makepkg
+RUN useradd -m -G wheel builder && \
+    echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+
+WORKDIR /build
