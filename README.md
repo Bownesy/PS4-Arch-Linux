@@ -38,9 +38,7 @@ Clean, reproducible Arch Linux gaming build for **PS4 Fat (CUH-12xx / Belize sou
 # Build Arch builder container (includes multilib)
 docker build -f mesa/Dockerfile.arch -t ps4-arch-builder:latest mesa/
 
-# Option A: Build clean rootfs using the prebuilt kernel overlay + Mesa 26.0.4 packages
-# First assemble output/kernel-rootfs from your kernel build (or rebuild kernel below),
-# then build output/ps4-arch-rootfs.tar.zst:
+# Build clean output/ps4-arch-rootfs.tar.zst directly using prebuilt kernel overlay + Mesa 26.0.4 packages
 docker run --rm --privileged -v "$(pwd):/work" ps4-arch-builder:latest \
   bash /work/rootfs/build-arch-rootfs.sh
 ```

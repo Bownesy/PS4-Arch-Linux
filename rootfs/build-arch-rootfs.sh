@@ -54,8 +54,18 @@ arch-chroot "${ROOTFS_DIR}" bash -c '
 '
 
 echo "=== [3/5] Installing custom PS4 kernel, modules, xone, and firmware ==="
-cp -a "${KERNEL_OUT}/boot/." "${ROOTFS_DIR}/boot/"
-cp -a "${KERNEL_OUT}/lib/." "${ROOTFS_DIR}/lib/"
+if [ -d "${KERNEL_OUT}/lib" ]; then
+  cp -a "${KERNEL_OUT}/boot/." "${ROOTFS_DIR}/boot/"
+  cp -a "${KERNEL_OUT}/lib/." "${ROOTFS_DIR}/lib/"
+else
+  OVERLAY_TAR=$(ls /work/prebuilt/boot/kernel-*-overlay.tar.zst 2>/dev/null | head -n 1 || true)
+  if [ -n "${OVERLAY_TAR}" ]; then
+    tar --numeric-owner -I 'zstd -d' -xf "${OVERLAY_TAR}" -C "${ROOTFS_DIR}" boot lib
+  else
+    echo "Missing ${KERNEL_OUT} and prebuilt kernel overlay tarball!" >&2
+    exit 1
+  fi
+fi
 # Include Marvell & MediaTek firmware in /lib/firmware too
 if [ -d /work/kernel/ps4-linux-12xx/extra_firmware ]; then
   mkdir -p "${ROOTFS_DIR}/lib/firmware"
